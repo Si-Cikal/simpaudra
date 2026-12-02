@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function isOwner() { return request.auth != null && me().role == 'owner'; }
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow write: if isOwner();
+    }
+    match /licenses/{id} {
+      allow read: if request.auth != null && (isOwner() || me().schoolId == id);
+      allow write: if isOwner();
+    }
+    match /sessions/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && (request.method == 'get' || request.resource.data.keys().hasOnly(['t']));
+    }
+  }
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel Pemilik — Lisensi Sekolah</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Quicksand',system-ui,sans-serif;background:radial-gradient(circle at 8% 8%,#dbeafe,transparent 40%),radial-gradient(circle at 92% 5%,#fef3c7,transparent 35%),#f8fbff;color:#0f172a;padding:16px}
+.w{max-width:960px;margin:0 auto}.c{background:#fff;border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 14px 36px -18px rgba(37,99,235,.35);border-top:5px solid #2563eb}
+h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 12px;font-size:16px}p{margin:0 0 10px;color:#64748b;font-size:13px}
+input,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;font-size:13px}input:focus,select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}label{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;display:block;margin-bottom:3px}
+button{padding:10px 14px;border:0;border-radius:12px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font:inherit;font-weight:800;cursor:pointer}button.s{background:#e2e8f0;color:#0f172a;padding:7px 10px;font-size:12px}button.d{background:#fee2e2;color:#b91c1c;padding:7px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#eff6ff;text-align:left;padding:8px;font-size:11px;text-transform:uppercase}td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.t{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800}.ok{background:#d1fae5;color:#047857}.no{background:#fee2e2;color:#b91c1c}.wr{background:#fef3c7;color:#b45309}#m{font-weight:700;font-size:13px;min-height:18px;margin-top:8px;color:#047857}.x{overflow-x:auto}.h{display:none}
+</style></head><body><div class="w">
+<div class="c"><h1>🏫 Panel Pemilik Aplikasi</h1><p>Kelola akun dan lisensi tiap sekolah. Jangan bagikan alamat panel ini.</p>
+<div id="lg" class="g"><div><label>Email pemilik</label><input id="le" type="email"></div><div><label>Kata sandi</label><input id="lp" type="password"></div><div style="align-self:end"><button id="lb" style="width:100%">Masuk</button></div></div><div id="m"></div></div>
+<div id="app" class="h">
+<div class="c"><h2>➕ Tambah sekolah baru</h2><div class="g">
+<div><label>Nama sekolah</label><input id="ns"></div><div><label>Email admin sekolah</label><input id="ne" type="email"></div>
+<div><label>Kata sandi awal</label><input id="np" type="text" placeholder="min. 6 karakter"></div><div><label>Username admin (di aplikasi)</label><input id="nu" placeholder="kepsek.contoh"></div>
+<div><label>Jenjang</label><select id="ned"><option value="PAUD">PAUD</option><option value="RA">RA</option><option value="FULL">PAUD + RA</option></select></div>
+<div><label>Paket</label><select id="npl"><option value="T">Percobaan 14 Hari</option><option value="M6">6 Bulan</option><option value="Y1" selected>1 Tahun</option><option value="F">Selamanya</option></select></div>
+<div style="align-self:end"><button id="nb" style="width:100%">Buat Akun &amp; Lisensi</button></div></div></div>
+<div class="c"><h2>📋 Daftar sekolah</h2><div class="x"><table><thead><tr><th>Sekolah</th><th>Email admin</th><th>Paket</th><th>Berakhir</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div></div></div></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,updateDoc,getDocs,collection} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const CFG={apiKey:'ISI_API_KEY',authDomain:'ISI.firebaseapp.com',projectId:'ISI',appId:'ISI'};
+const G=i=>document.getElementById(i),PL={T:'Percobaan 14 Hari',M6:'6 Bulan',Y1:'1 Tahun',F:'Selamanya'},msg=(t,e)=>{G('m').textContent=t;G('m').style.color=e?'#b91c1c':'#047857';};
+const ymd=d=>d.toLocaleDateString('sv');
+function calc(plan,from){const d=new Date(from+'T00:00:00');if(plan==='F')return '';if(plan==='T')d.setDate(d.getDate()+14);else if(plan==='M6')d.setMonth(d.getMonth()+6);else d.setFullYear(d.getFullYear()+1);return ymd(d);}
+if(CFG.apiKey.startsWith('ISI'))msg('Isi CFG Firebase di file ini terlebih dahulu.',1);
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+async function list(){const s=await getDocs(collection(db,'licenses')),t=ymd(new Date());
+ G('tb').innerHTML=s.docs.map(x=>{const L=x.data(),f=L.plan==='F',ex=!f&&L.exp<t,st=L.active===false?['Nonaktif','no']:ex?['Berakhir','wr']:['Aktif','ok'];
+ return `<tr><td><b>${L.school}</b><br><small>${L.ed}</small></td><td>${L.adminEmail}</td><td>${PL[L.plan]}</td><td>${f?'Selamanya':L.exp}</td><td><span class="t ${st[1]}">${st[0]}</span></td>
+ <td><select data-x="${x.id}" style="width:auto"><option value="">Perpanjang…</option><option value="M6">+6 Bulan</option><option value="Y1">+1 Tahun</option><option value="F">Selamanya</option></select>
+ <button class="${L.active===false?'s':'d'}" data-t="${x.id}" data-a="${L.active===false}">${L.active===false?'Aktifkan':'Nonaktifkan'}</button></td></tr>`;}).join('')||'<tr><td colspan="6">Belum ada sekolah.</td></tr>';}
+G('lb').onclick=async()=>{try{const c=await signInWithEmailAndPassword(auth,G('le').value.trim(),G('lp').value),u=await getDoc(doc(db,'users',c.user.uid));
+ if(!u.exists()||u.data().role!=='owner'){await signOut(auth);return msg('Akun ini bukan pemilik.',1);}
+ G('lg').classList.add('h');G('app').classList.remove('h');msg('Masuk sebagai pemilik.');list();}catch(e){msg('Email atau kata sandi salah.',1);}};
+G('nb').onclick=async()=>{const v=i=>G(i).value.trim(),email=v('ne').toLowerCase(),pw=v('np'),un=v('nu').toLowerCase();
+ if(!v('ns')||!email||pw.length<6||!/^[a-z0-9._-]{3,20}$/.test(un))return msg('Lengkapi data (kata sandi min. 6, username 3–20 huruf kecil/angka).',1);
+ try{const sec=getAuth(initializeApp(CFG,'sec'+Date.now())),c=await createUserWithEmailAndPassword(sec,email,pw);await signOut(sec);
+  const sid='s'+Date.now().toString(36),pl=G('npl').value,now=ymd(new Date());
+  await setDoc(doc(db,'users',c.user.uid),{schoolId:sid,role:'school',email});
+  await setDoc(doc(db,'licenses',sid),{school:v('ns'),ed:G('ned').value,plan:pl,start:now,exp:calc(pl,now),active:true,adminEmail:email,adminUser:un});
+  msg('✅ Sekolah dibuat. Kirim email & kata sandi awal ke sekolah.');['ns','ne','np','nu'].forEach(i=>G(i).value='');list();}
+ catch(e){msg('Gagal: '+(e.code||e.message),1);}};
+G('tb').onchange=async e=>{const id=e.target.dataset.x,pl=e.target.value;if(!id||!pl)return;const r=doc(db,'licenses',id),L=(await getDoc(r)).data(),t=ymd(new Date());
+ await updateDoc(r,{plan:pl,exp:calc(pl,(L.exp&&L.exp>t)?L.exp:t),active:true});msg('✅ Lisensi diperpanjang.');list();};
+G('tb').onclick=async e=>{const id=e.target.dataset.t;if(!id)return;await updateDoc(doc(db,'licenses',id),{active:e.target.dataset.a==='true'});list();};
+</script></body></html>
