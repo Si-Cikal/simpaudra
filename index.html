@@ -3460,7 +3460,12 @@ openVendorLicenseModal=function(){const g=gid('fbGate');g.classList.remove('hidd
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const CFG={apiKey:'ISI_API_KEY',authDomain:'ISI.firebaseapp.com',projectId:'ISI',appId:'ISI'};
+const CFG={ apiKey: "AIzaSyAai188fd6NC2p493qH7v0pdc5vnEftHFw",
+  authDomain: "sim-paud-ra.firebaseapp.com",
+  projectId: "sim-paud-ra",
+  storageBucket: "sim-paud-ra.firebasestorage.app",
+  messagingSenderId: "410453967309",
+  appId: "1:410453967309:web:edc111a2cf9d83ea7bc484"};
 const G=i=>document.getElementById(i),PL={T:'Percobaan 14 Hari',M6:'6 Bulan',Y1:'1 Tahun',F:'Selamanya'};
 const jk=d=>d.toLocaleDateString('sv',{timeZone:'Asia/Jakarta'});
 const show=(m,out)=>{const g=G('fbGate');g.classList.remove('hidden');g.classList.add('flex');G('fbMsg').textContent=m||'';G('fbOut').classList.toggle('hidden',!out);};
